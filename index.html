@@ -114,7 +114,7 @@ url("Memorial-Stadium.jpg") center / cover no-repeat; color:#fff;padding:54px 0 
 
       <h3>Mission Statement</h3>
       <blockquote>“SportSpots provides a sport event specific parking platform to give the most convenient and well priced parking spots to sports fans using existing parking data derived from event schedules and existing parking information.”</blockquote>
-      <p><strong>What this means:</strong> Convenient means making distance and parking choices easy to compare. Well priced means showing current provider prices clearly. Existing data means combining event schedules with available parking information. The platform helps fans compare; each fan makes the final choice.</p>
+      <p><strong>What this means:</strong> Convenient means making distance and parking choices easy to compare. Well priced means showing current provider prices clearly. Existing data means combining event schedules with available parking information. The platform helps fans compare while each fan makes the final choice.</p>
 
       <h3>Problem being addressed</h3>
       <p>Parking demand rises sharply around sporting events, while event, lot, price, and availability information is spread across different sources. Fans may have difficulty finding a suitable option. Outdated or inaccurate listings can waste time, create booking disputes, or direct drivers toward unsuitable locations. Venues, providers, and nearby communities can also be affected by poorly coordinated parking information.</p>
@@ -129,7 +129,7 @@ url("Memorial-Stadium.jpg") center / cover no-repeat; color:#fff;padding:54px 0 
       <h3>Users and stakeholders</h3>
       <div class="table-wrap" role="region" aria-label="Stakeholder impacts table" tabindex="0">
         <table>
-          <caption>Stakeholder relationships, impacts, influence, and recourse</caption>
+          <caption>Stakeholder relationship with SportSpots, impacts, influence, and recourse</caption>
           <thead><tr><th scope="col">Group</th><th scope="col">Relationship</th><th scope="col">Potential benefits and harms</th><th scope="col">Influence</th><th scope="col">Contest or opt out</th></tr></thead>
           <tbody>
             <tr><th scope="row">Fans and drivers</th><td>Search, compare, and reserve parking.</td><td>May save time and find a better fit. Stale availability, misleading rankings, or unnecessary location collection could cause harm.</td><td>Choose their own option, set filters, and provide feedback.</td><td>Browse without sharing precise location; flag incorrect information; contact support about rankings or reservations.</td></tr>
@@ -146,7 +146,7 @@ url("Memorial-Stadium.jpg") center / cover no-repeat; color:#fff;padding:54px 0 
       <p>SportSpots will use event schedules and historical and current parking reports to estimate demand or availability for a lot during an event time window. Search results can combine those estimates with reported availability, price, and distance. Forecasts are estimates and should include their source update time. A provider must confirm inventory before a reservation is shown as confirmed.</p>
 
       <h3>Expected benefit and impact</h3>
-      <p>SportSpots is intended to make parking options easier to compare and help fans plan before traveling. Venues and providers may gain a clearer way to share parking information. Risks include stale feeds, uneven visibility for providers, inaccurate forecasts, and traffic impacts on nearby communities. Show data freshness, explain ranking factors, provide a way to report errors, and review impacts across events and providers.</p>
+      <p>SportSpots is intended to make parking options easier to compare and help fans plan before traveling. Venues and providers may gain a clearer way to share parking information. Risks include stale feeds, uneven visibility for providers, inaccurate forecasts, and traffic impacts on nearby communities.</p>
 
 <figure class="feature-figure">
   <img
@@ -183,7 +183,7 @@ url("Memorial-Stadium.jpg") center / cover no-repeat; color:#fff;padding:54px 0 
             <tr><th scope="row">API and access</th><td>API Gateway + Cognito</td><td>Route requests; protect booking and administration routes with user authentication.</td></tr>
             <tr><th scope="row">Application logic</th><td>Lambda</td><td>Search/rank parking options, ingest provider updates, and manage booking workflows.</td></tr>
             <tr><th scope="row">Current catalog</th><td>DynamoDB</td><td>Serve current event, lot, price, and reported availability lookups.</td></tr>
-            <tr><th scope="row">Reservations</th><td>Aurora PostgreSQL</td><td>Keep the authoritative reservation record and enforce transactional consistency.</td></tr>
+            <tr><th scope="row">Reservations</th><td>Aurora PostgreSQL</td><td>Keep the authoritative reservation record and enforce consistency.</td></tr>
             <tr><th scope="row">Temporary holds</th><td>ElastiCache (optional)</td><td>Hold a space briefly during checkout; Aurora remains authoritative.</td></tr>
             <tr><th scope="row">Ingestion and history</th><td>SQS + S3</td><td>Buffer provider updates and retain selected historical snapshots.</td></tr>
             <tr><th scope="row">Analytics and ML</th><td>Redshift + SageMaker</td><td>Prepare versioned features, train/evaluate forecasts, and host approved inference.</td></tr>
@@ -203,7 +203,7 @@ url("Memorial-Stadium.jpg") center / cover no-repeat; color:#fff;padding:54px 0 
       <p>Fans, venue staff, and lot administrators use the public CloudFront edge to reach the web app. The app’s static files are stored in an S3 bucket that is private and accessed through CloudFront’s Origin Access Control. API requests go through API Gateway. Cognito authorizes protected booking and administration routes.</p>
 
       <h3>Search and Reservations</h3>
-      <p>Search and ranking Lambda reads current event and parking information from DynamoDB and uses the SageMaker inference endpoint for an advisory forecast. Booking and administration Lambda handles reservation requests and listing updates. For a reservation, the system checks provider inventory, may use ElastiCache for an optional short-lived hold, and stores the authoritative reservation record in Aurora PostgreSQL. Payment processing is outside the project scope.</p>
+      <p>Search and ranking Lambda reads current event and parking information from DynamoDB and uses the SageMaker inference endpoint for an advisory forecast. Booking and administration Lambda handles reservation requests and listing updates. For a reservation, the system checks provider inventory, may use ElastiCache for an optional short-lived hold, and stores the authoritative reservation record in Aurora PostgreSQL.</p>
 
       <h3>Provider Data Ingestion</h3>
       <p>IndyLivePark and SportsVenueInfo send updates through an adapter Lambda, which connects to approved feeds over outbound HTTPS. The adapter puts updates on an SQS standard queue with a dead-letter queue. An ingestion Lambda processes updates, checks versions, and makes idempotent writes to DynamoDB. It also saves selected raw snapshots in S3.</p>
@@ -212,7 +212,7 @@ url("Memorial-Stadium.jpg") center / cover no-repeat; color:#fff;padding:54px 0 
       <p>DMS exports approved reservation fields from Aurora to S3. Historical snapshots and those exports are prepared as curated features in Redshift. SageMaker trains and evaluates forecasts using those features. A model version is recorded in Model Registry and receives human approval before deployment to the inference endpoint used by search.</p>
 
       <h3>Monitoring and Human Review</h3>
-      <p>DMS exports approved reservation fields from Aurora to S3. Historical snapshots and those exports are prepared as curated features in Redshift. SageMaker trains and evaluates forecasts using those features. A model version is recorded in Model Registry and receives human approval before deployment to the inference endpoint used by search.</p>
+      <p>Dashed arrows represent monitoring information sent to CloudWatch and OpenTelemetry, including latency, errors, queue age, and feed freshness. A human reviewer handles alerts, data corrections, and model rollback or approval decisions.</p>
 
       <h3>Security and Legend</h3>
       <p>Cognito distinguishes fan, venue administrator, and reviewer roles. Each function has its own IAM role; staff access is limited to assigned listings. The databases and cache are in private subnets, and the S3 web origin is private. Solid arrows show data movement; dashed arrows show monitoring. The legend identifies colors for public/API access, processing and prediction, data and model storage, feeds and queueing, monitoring and human review, and access/network controls.</p>
@@ -262,22 +262,20 @@ url("Memorial-Stadium.jpg") center / cover no-repeat; color:#fff;padding:54px 0 
       </div>
 
       <h3>Draft retention schedule</h3>
-      <p class="small">These are proposals from the project material, not an approved policy. Confirm the periods before implementation.</p>
+      <p class="small">These are proposals from the project material, not an approved policy. Periods would need confirmation before implementation.</p>
       <div class="table-wrap" role="region" aria-label="Draft data retention table" tabindex="0">
         <table>
           <caption>Proposed retention periods</caption>
           <thead><tr><th scope="col">Data type</th><th scope="col">Draft period</th><th scope="col">Handling</th></tr></thead>
           <tbody>
             <tr><th scope="row">Current parking state</th><td>Until replaced by newer provider updates</td><td>Keep the source timestamp and overwrite or expire stale values.</td></tr>
-            <tr><th scope="row">Reservation history</th><td>Up to 2 years</td><td>Keep only fields required for reservation support and audit.</td></tr>
-            <tr><th scope="row">Transaction information</th><td>Up to 1 year</td><td>Payment processing is out of scope; clarify which non-payment records this period covers.</td></tr>
+            <tr><th scope="row">Reservation records</th><td>Up to 2 years</td><td>Keep only fields required for reservation support and audit.</td></tr>
             <tr><th scope="row">Operational logs</th><td>Up to 3 years</td><td>Restrict access and avoid storing unnecessary personal data in logs.</td></tr>
             <tr><th scope="row">Staff records</th><td>Up to 3 years after contract end</td><td>Delete or de-identify after the approved period.</td></tr>
-            <tr><th scope="row">Selected historical archives</th><td>7–10 years in Glacier, if approved</td><td>Archive only data that remains necessary and can be de-identified.</td></tr>
+            <tr><th scope="row">Selected historical archives</th><td>7–10 years in Glacier</td><td>Archive only data that remains necessary and can be de-identified.</td></tr>
           </tbody>
         </table>
       </div>
-      <div class="notice"><strong>Open retention issue:</strong> The source material gives both one- and two-year periods for overlapping reservation/transaction records. Decide which rule applies before deployment. Payment data remains outside project scope.</div>
     </section>
 
 <!-- End of Lifecycle Section -->
@@ -292,21 +290,21 @@ url("Memorial-Stadium.jpg") center / cover no-repeat; color:#fff;padding:54px 0 
           <caption>Assumptions, their categories, why they matter and useful attributes</caption>
           <thead><tr><th scope="col">Category</th><th scope="col">Assumptions</th><th scope="col">Why it matters</th><th scope="col">Other useful attributes</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Functional</th><td>SportSpot will provide parking information only for participating stadiums, arenas and parking facilities that supply data to the platform.</td><td>A way to explain the extent of the platforms reach and capabilities.</td><td>Disclaimer</td></tr>
+            <tr><th scope="row">Functional</th><td>SportSpots will provide parking information only for participating stadiums, arenas and parking facilities that supply data to the platform.</td><td>A way to explain the extent of the platforms reach and capabilities.</td><td>Disclaimer</td></tr>
 
             <tr><th scope="row">Functional</th><td>Provide event details and manage venue information.</td><td>May reduce parking confusion. Incorrect event links or extra administrative work could cause problems.</td><td>Correct event information and control staff access.</td></tr>
 	    <tr><th scope="row">Functional</th><td>Users will be able to compare parking locations based on factors such as price, distance, accessibilitiy, operating hours and estimated availability.</td><td>Establishes the platforms primary functionality so that the user can make a parking decision.</td><td>Accessibility</td></tr>
-            <tr><th scope="row">Performance</th><td>Users need to receive quick responses when searching for, reserving, or purchasing a parking spot.</td><td>Ensures SportSpots can process user requests and transactions efficiently without significant delays while maintaining safe and secure transactions.</td><td>Security and Privacy</td></tr>
+            <tr><th scope="row">Performance</th><td>Users need to receive quick responses when searching for and reserving a parking spot.</td><td>Ensures SportSpots can process user requests efficiently without significant delays while maintaining safety and security.</td><td>Security and Privacy</td></tr>
             <tr><th scope="row">Availability</th><td>All potential users can access the SportSpots platform through a website or mobile application.</td><td>Ensures accessibility while meeting security and privacy requirements</td><td>Protection and Safety</td></tr>
             <tr><th scope="row">Availability</th><td>SportSpots will need to support increased traffic from users before and during sporting events.</td><td>User traffic is expected to increase around sporting events, so the AWS cloud infrastructure needs to be able to handle these traffic spikes while maintaining application performance and availability.</td><td>Data Security and Accessibility</td></tr>
             <tr><th scope="row">Availability</th><td>SportSpots may need to support users and sporting events across multiple geographic regions simultaneously.</td><td>Ensures the cloud infrastructure can scale to support increased demand from events occurring in different regions.</td><td>Scalability</td></tr>
-            <tr><th scope="row">Security/Privacy</th><td>Users expect their account information to remain private.</td><td>Sportspots must prevent unauthorized access to personel information.</td><td>Security and Privacy</td></tr>
-            <tr><th scope="row">Security/Privacy</th><td>Users can opt in or opt out of geolocation, and SportSpot will only use location data when necessary for parking recommendations.</td><td>Protects user privacy and reduces unnecessary collection of location information.</td><td>Data residency, data sovereignty, access control, user consent</td></tr>
-            <tr><th scope="row">Cost</th><td>SportSpot will be responsible for its cloud infrastructure costs, and cloud usage may increase during major sporting events.</td><td>Helps SportSpot consider cost of ownership and prepare for higher expenses when demand increases.</td><td>Pricing/billing, usage monitoring, cost estimation, scalability</td></tr>
-            <tr><th scope="row">Accessibility</th><td>Participating parking facilities are expected to provide accessible parking situation when the data is available.</td><td>Allows users who need accessible parking to have that information available for their parking decision.</td><td>Functional</td></tr>
-            <tr><th scope="row">Ethical and Societal</th><td>SportSpot will not use a system that favors specific parking facilities over other due to any reason unless otherwise disclosed.</td><td>Maintains transparent communication and prevents misleading recommendations.</td><td>Functional</td></tr>
-	    <tr><th scope="row">Environmental</th><td>When possible, SportSpot will use scalable cloud resources that change with demaned instead of running excess computing capacity.</td><td>Reduce resource consumption when the platform experiences lower traffic.</td><td>Cost Reduction, Availability</td></tr>
-            <tr><th scope="row">Functional Costs</th><td>Sportspots may add more spots, events and users in the future.</td><td>The cloud architecture should support future growth without any redesign.</td><td></td></tr>
+            <tr><th scope="row">Security/Privacy</th><td>Users expect their account information to remain private.</td><td>SportSpots must prevent unauthorized access to personel information.</td><td>Security and Privacy</td></tr>
+            <tr><th scope="row">Security/Privacy</th><td>Users can opt in or opt out of geolocation, and SportSpots will only use location data when necessary for parking recommendations.</td><td>Protects user privacy and reduces unnecessary collection of location information.</td><td>Data residency, data sovereignty, access control, user consent</td></tr>
+            <tr><th scope="row">Cost</th><td>SportSpots will be responsible for its cloud infrastructure costs, and cloud usage may increase during major sporting events.</td><td>Helps SportSpots consider cost of ownership and prepare for higher expenses when demand increases.</td><td>Pricing/billing, usage monitoring, cost estimation, scalability</td></tr>
+            <tr><th scope="row">Accessibility</th><td>Participating parking facilities are expected to provide accessible parking when the data is available.</td><td>Allows users who need accessible parking to have that information available for their parking decision.</td><td>Functional</td></tr>
+            <tr><th scope="row">Ethical and Societal</th><td>SportSpots will not use a system that favors specific parking facilities over others due to any reason unless otherwise disclosed.</td><td>Maintains transparent communication and prevents misleading recommendations.</td><td>Functional</td></tr>
+	    <tr><th scope="row">Environmental</th><td>When possible, SportSpots will use scalable cloud resources that change with demaned instead of running excess computing capacity.</td><td>Reduce resource consumption when the platform experiences lower traffic.</td><td>Cost Reduction, Availability</td></tr>
+            <tr><th scope="row">Functional Costs</th><td>SportSpots may add more spots, events and users in the future.</td><td>The cloud architecture should support future growth without any redesign.</td><td>Cost, Scalability</td></tr>
           </tbody>
         </table>
       </div>
@@ -325,37 +323,35 @@ url("Memorial-Stadium.jpg") center / cover no-repeat; color:#fff;padding:54px 0 
           <thead><tr><th scope="col">Issue Description</th><th scope="col">Cause of issue</th><th scope="col">Who is affected</th><th scope="col">What could happen</th><th scope="col">Safeguard plan</th></tr></thead>
           <tbody>
 
-            <tr><th scope="row">Data Privacy and Unauthorized Access</th><td>SportSpots collects personal, loctation and parking information. Weak credentials, incorrect permissions, or insufficient security controls could expose this information or allow unauthorized access.</td><td>Users and Administrators</td><td>Personal, location, or parking information could be accessed, changed, or misused.</td><td>Limit data collection and access. Use Amazon Cognito, strong authentication, role-based access control, AWS Security Groups, and security monitoring.</td></tr>
+            <tr><th scope="row">Data Privacy and Unauthorized Access</th><td>SportSpots collects personal, location and parking information. Weak credentials, incorrect permissions, or insufficient security controls could expose this information or allow unauthorized access.</td><td>Users and Administrators</td><td>Personal, location, or parking information could be accessed, changed, or misused.</td><td>Limit data collection and access. Use Amazon Cognito, strong authentication, role-based access control, AWS Security Groups, and security monitoring.</td></tr>
 
-            <tr><th scope="row">Location Tracking</th><td>SportsSpot tracks user location and monitors when a parking spot is taken.</td><td>Users</td><td>Users location infromation could be exposed or misused.</td><td>Limiting acess to location data and protecting acess with security controls.</td></tr>
+            <tr><th scope="row">Location Tracking</th><td>SportSpots tracks user location and monitors when a parking spot is taken.</td><td>Users</td><td>Users location information could be exposed or misused.</td><td>Limiting acess to location data and protecting acess with security controls.</td></tr>
 
-            <tr><th scope="row">Website Performance</th><td>Given that SportSpot is available to customers across multiple regions, the AWS site which hosts the front end could experience slowdowns, especially in times of high demand.</td><td>SportSpots Users</td><td>Website performance could suffer for the end user. In times of high demand or traffic, the website could experience significant slowdowns which would make it challenging for users to find information when games get close.</td><td>Use CloudFront to improve speed and latency of the website. Commonly requested elements (like venue location) could be cached in cache edges or Points of Presence.</td></tr>
+            <tr><th scope="row">Website Performance</th><td>Given that SportSpots is available to customers across multiple regions, the AWS site which hosts the front end could experience slowdowns, especially in times of high demand.</td><td>SportSpots Users</td><td>Website performance could suffer for the end user. In times of high demand or traffic, the website could experience significant slowdowns which would make it challenging for users to find information when games get close.</td><td>Use CloudFront to improve speed and latency of the website. Commonly requested elements (like venue location) could be cached.</td></tr>
 
             <tr><th scope="row">Cloud Service Outage</th><td>The cloud provider or network could experience downtime.</td><td>Users and Administrators</td><td>Users may temporarily be unable to find or report parking spots.</td><td>Use backups, monitoring, redundancy and multiple availability zones. Could use 'zonal autoshift' as part of Route 53 to shift traffic away from an Availability Zones if there are any failures.</td></tr>
 
-            <tr><th scope="row">Performance Issues</th><td>A large number of users could access Sportspots at the same time, especially during large sporting events.</td><td>All Users</td><td>The application could become slow crash in times of high demand</td><td>Network Load Balancing to reduce traffic routed to a single availability zone and caching to retain important and commonly used data.</td></tr>
+            <tr><th scope="row">Performance Issues</th><td>A large number of users could access SportSpots at the same time, especially during large sporting events.</td><td>All Users</td><td>The application could become slow crash in times of high demand</td><td>Network Load Balancing to reduce traffic routed to a single availability zone and caching to retain important and commonly used data.</td></tr>
             
-            <tr><th scope="row">Scalability and Cost</th><td>Allocating capacity to match your highest demand events all the time can cause unnecessarily high costs.</td><td>Administrators and SportSpot</td><td>In times when traffic is below the peak, costs will continue to stay high since compute power doesn't change to meet lower demand.</td><td>Using Auto Scaling allows SportSpot to dynamically change avaialable compute power so that costs are reduced compared to maintaining the same compute level all the time. We could also consider using CloudWatch alarms to trigger auto scaling if this is a more feasible option.</td></tr>
+            <tr><th scope="row">Scalability and Cost</th><td>Allocating capacity to match SportSpots highest demand events all the time can cause unnecessarily high costs.</td><td>Administrators and SportSpots</td><td>In times when traffic is below the peak, costs will continue to stay high since compute power doesn't change to meet lower demand.</td><td>Auto Scaling could allow SportSpots to dynamically change available compute power so that costs are reduced compared to maintaining the same compute level all the time. CloudWatch alarms could be used to trigger auto scaling.</td></tr>
 
             <tr><th scope="row">Security Monitoring and Control</th><td>Prevent unauthorized access and reduce security risks through AWS Security Groups.</td><td>Users and Administrators</td><td>Unauthorized users could access services or data.</td><td>Monitor and restrict inbound and outbound internet traffic.</td></tr>
 
             <tr><th scope="row">Accessibility Issue</th><td>Website features may not be designed for users with disabilities.</td><td>Users with accessibility needs</td><td>Some users may have difficulty in finding the parking information.</td><td>Follow accessibility standards and provide clear text, labels, and keyboard-friendly navigation.</td></tr>
 
-            <tr><th scope="row">Data Loss</th><td>Accidental deletion, software failure or cloud configure errors could remove stored information.</td><td>Users and SportSpot</td><td>Parking or account information could be permanntly lost.</td><td>Automated backups and tested procedures.</td></tr>
+            <tr><th scope="row">Data Loss</th><td>Accidental deletion, software failure or cloud configuration errors could remove stored information.</td><td>Users and SportSpots</td><td>Parking or account information could be permanntly lost.</td><td>Automated backups and tested procedures.</td></tr>
 
             <tr><th scope="row">Language Barrier</th><td>Some SpotsSpot users may have difficulty understanding the information due to language barriers.</td><td>Users</td><td>Users may not understand the information or may interpret it incorrectly.</td><td>Providing acess to multiple languages.</td></tr>
 
             <tr><th scope="row">Unauthorized Access</th><td>Weak credentials or incorrect access permissions could allow unauthorized users into the system.</td><td>Users and Administrators</td><td>User or parking information could be viewed or changed.</td><td>Use Amazon Cognito, strong authentication, and role-based access control.</td></tr>
 
-            <tr><th scope="row">High Cloud Costs</th><td>Increased traffic, database usages, storage or insufficient cloud resources could increase expenses.</td><td>Sportspots administrators/owners</td><td>Operating costs could become unexpectedly high.</td><td>Set budgets and alerts automatically scale resources based on demand.</td></tr>
+            <tr><th scope="row">High Cloud Costs</th><td>Increased traffic, database usages, storage or insufficient cloud resources could increase expenses.</td><td>SportSpots administrators/owners</td><td>Operating costs could become unexpectedly high.</td><td>Set budgets and alerts automatically scale resources based on demand.</td></tr>
 
             <tr><th scope="row">Sensor Failure</th><td>Parking sensors could stop working or send incorrect information.</td><td>Drivers, Lot Owners and Administrators.</td><td>Available parking spaces could be displayed incorrectly.</td><td>Monitor sensor data and flag unusual or missing readings.</td></tr>
 
-            <tr><th scope="row">High Read/Write Rates</th><td>PSignificant amounts of data in (payment and user information as well as the actual parking and venue info itself) and out (the data being shown to the user) may be too high for RDS.</td><td>Users (sort of) and Aministrators</td><td>Significant slowdowns and maxing out read/write capacity.</td><td>Don't use RDS and use a hybrid DynamoDB and Aurora approach</td></tr>
+            <tr><th scope="row">High Read/Write Rates</th><td>Significant amounts of data in (user information as well as the actual parking and venue info itself) and out (the data being shown to the user) may be too high for RDS.</td><td>Users (sort of) and Aministrators</td><td>Significant slowdowns and maxing out read/write capacity.</td><td>Don't use RDS and use a hybrid DynamoDB and Aurora approach</td></tr>
 
             <tr><th scope="row">Prolonged Data Storage</th><td>Significant amounts of data could be stored and archived in S3 Glacier Deep Archive. However, after the data retention period ends, the data may be kept longer than intended if it is not properly deleted.</td><td>Users and Administrators</td><td>Users' personal  information could be exposed if a data breach occurs. The company could face higher storage costs, security risks, and potential legal issues if it keeps data longer than necessary.</td><td>Consider AWS Lambda to automate the data review process, with human oversight to ensure that the data is no longer needed before it is deleted.</td></tr>
-
-            <tr><th scope="row">Functional Costs</th><td>Sportspots may add more spots, events and users in the future.</td><td>The cloud architecture should support future growth without any redesign.</td><td></td></tr>
           </tbody>
         </table>
       </div>
@@ -376,13 +372,13 @@ url("Memorial-Stadium.jpg") center / cover no-repeat; color:#fff;padding:54px 0 
         <li><a href="https://www.mercurynews.com/2021/09/26/photos-fans-flock-to-levis-stadium-for-san-francisco-49ers-first-home-game-of-nfl-season/" target="_blank" rel="noopener">49ers Tailgating Photo</a> — Image for 'Problem being addressed' section.</li>
         <li><a href="https://www.on3.com/teams/kentucky-wildcats/news/kentucky-football-tailgaters-losing-a-parking-garage-2026-season/" target="_blank" rel="noopener">Kentucky Parking Lot Photo</a> — Image for 'Expected Benefit' section.</li>
       </ul>
-      <p class="small">The architecture is a proposed design. Reservation scope follows the project team’s updated decision; payment processing is excluded.</p>
+      <p class="small">The architecture is a proposed design.</p>
     </section>
   </main>
 
 
 
-  <footer class="shell"><p>SportSpots cloud design proposal</p></footer>
+  <footer class="shell"><p></p></footer>
 </div>
 
 </body>
